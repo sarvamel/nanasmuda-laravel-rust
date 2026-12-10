@@ -42,15 +42,15 @@
 
 mod config;
 mod console;
-mod engine;
+mod coupons;
 mod error;
 mod models;
-mod money;
 mod provider;
+mod support;
 
 pub use config::NanasmudaConfig;
-pub use engine::{AppliedDiscount, CouponEngine};
+pub use coupons::CouponEngine;
 pub use error::{CouponError, CouponResult};
-pub use models::{Coupon, CouponKind, NewCoupon, Redeemer, Redemption};
-pub use money::Money;
+pub use models::{Coupon, CouponKind, Redemption};
 pub use provider::NanasmudaServiceProvider;
+pub use support::{AppliedDiscount, Money, NewCoupon, Redeemer};

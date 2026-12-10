@@ -106,6 +106,7 @@ Override it in tests or at runtime through the application's config section.
 
 - [`docs/introduction.md`](docs/introduction.md): the domain and the design decisions.
 - [`docs/installation.md`](docs/installation.md): install, migrate, and develop against a checkout.
+- [`docs/architecture.md`](docs/architecture.md): the realised `src/` tree and the placement rules.
 - [`docs/usage.md`](docs/usage.md): engine API, discount rules, commands, models, and errors.
 - [`docs/brand.md`](docs/brand.md): logo assets, DNA values, clear space, and usage rules.
 - [`docs/releasing.md`](docs/releasing.md): versioning and publishing.
