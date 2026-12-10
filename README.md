@@ -34,6 +34,11 @@ Application::configure()
 Run `laravel migrate`. The package creates `nanasmuda_coupons` and `nanasmuda_redemptions`; both are
 prefixed so they cannot clash with application tables.
 
+The package does not pick a database driver. The application keeps choosing its own on its
+`laravel-rust` dependency, such as `database-postgres` or `database-mysql`, and the package builds
+against that driver. The crate's `sqlite`, `postgres`, and `mysql` features exist for standalone
+builds and docs.rs.
+
 ## Use
 
 Preview a code before charging the customer:
