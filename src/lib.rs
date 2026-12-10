@@ -1,0 +1,56 @@
+//! Coupons and discounts for [Laravel for Rust](https://crates.io/crates/laravel-rust).
+//!
+//! `NanasmudaServiceProvider` registers the package's configuration, migrations,
+//! the [`CouponEngine`] service, and its console commands. Register it in your
+//! application:
+//!
+//! ```no_run
+//! use laravel::Application;
+//! use nanasmuda_laravel::NanasmudaServiceProvider;
+//!
+//! let _app = Application::configure()
+//!     .with_providers(|providers| {
+//!         providers.add(NanasmudaServiceProvider);
+//!     })
+//!     .create();
+//! ```
+//!
+//! Apply a code in a handler. The engine locks the coupon row, checks the
+//! window, currency, minimum, and usage limits, then records the redemption in
+//! one transaction:
+//!
+//! ```no_run
+//! use laravel::container::Inject;
+//! use nanasmuda_laravel::{CouponEngine, Money, Redeemer};
+//!
+//! async fn checkout(engine: Inject<CouponEngine>) -> laravel::Result<String> {
+//!     let subtotal = Money::new(10_000, "USD");
+//!     let redeemer = Redeemer::new("user", 7);
+//!     let discount = engine.redeem("SAVE10", &subtotal, Some(&redeemer)).await?;
+//!
+//!     Ok(format!(
+//!         "{} off, {} to pay",
+//!         discount.discount, discount.total
+//!     ))
+//! }
+//! ```
+//!
+//! [`CouponError`] carries an HTTP status, so a handler can return it with `?`
+//! and let Laravel render the response.
+//!
+//! See `docs/` for configuration, the engine API, and the console commands.
+
+mod config;
+mod console;
+mod engine;
+mod error;
+mod models;
+mod money;
+mod provider;
+
+pub use config::NanasmudaConfig;
+pub use engine::{AppliedDiscount, CouponEngine};
+pub use error::{CouponError, CouponResult};
+pub use models::{Coupon, CouponKind, NewCoupon, Redeemer, Redemption};
+pub use money::Money;
+pub use provider::NanasmudaServiceProvider;
