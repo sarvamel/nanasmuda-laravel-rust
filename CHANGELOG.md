@@ -20,5 +20,7 @@ All notable changes to this project are documented here. The format follows
   `nanasmuda:coupon:disable`, `nanasmuda:report`, and a scheduled `nanasmuda:prune`.
 - `nanasmuda_coupons` and `nanasmuda_redemptions` migrations.
 - `NANASMUDA_DEFAULT_CURRENCY` configuration.
+- Wordmark, dark wordmark, mark, app icon, an HTTP review page, and `docs/brand.md` in the ecosystem
+  DNA.
 - SQLite, PostgreSQL, and MySQL test jobs, a playground smoke test, rustdoc with warnings denied,
   and a publish dry run in CI.

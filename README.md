@@ -102,6 +102,7 @@ Override it in tests or at runtime through the application's config section.
 - [`docs/introduction.md`](docs/introduction.md): the domain and the design decisions.
 - [`docs/installation.md`](docs/installation.md): install, migrate, and develop against a checkout.
 - [`docs/usage.md`](docs/usage.md): engine API, discount rules, commands, models, and errors.
+- [`docs/brand.md`](docs/brand.md): logo assets, DNA values, clear space, and usage rules.
 - [`docs/releasing.md`](docs/releasing.md): versioning and publishing.
 
 ## Development
@@ -116,6 +117,19 @@ just test-mysql
 
 The tests use SQLite in memory by default. Set `TEST_DATABASE_URL` to run the same suite against
 PostgreSQL or MySQL, as the CI jobs do.
+
+## Brand
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-mark-dark.svg">
+    <img src="assets/logo-mark.svg" alt="nanasmuda mark" width="88">
+  </picture>
+</p>
+
+The logo set lives in `assets/`: wordmark, dark wordmark, mark, app icon, and an HTTP review page.
+[`docs/brand.md`](docs/brand.md) documents the DNA values, clear space, minimum sizes, and the do and
+do not list.
 
 ## License
 
