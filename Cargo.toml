@@ -1,6 +1,6 @@
 [package]
 name = "nanasmuda-laravel"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99"
 description = "Coupons and discounts for Laravel for Rust applications: fixed and percentage discounts with windows, limits, and redemption tracking."
