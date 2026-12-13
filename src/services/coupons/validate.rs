@@ -20,6 +20,6 @@ impl CouponEngine {
 
         check_usage(&coupon, redeemer).await?;
 
-        Ok(AppliedDiscount::new(&coupon, subtotal, discount))
+        Ok(AppliedDiscount::new(&coupon, subtotal, discount, None))
     }
 }

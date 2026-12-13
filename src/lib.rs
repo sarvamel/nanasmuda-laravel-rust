@@ -43,6 +43,8 @@
 mod config;
 mod console;
 mod error;
+mod events;
+mod integration;
 mod models;
 mod provider;
 mod services;
@@ -50,6 +52,11 @@ mod support;
 
 pub use config::NanasmudaConfig;
 pub use error::{CouponError, CouponResult};
+pub use events::{CouponRedeemed, CouponRevoked};
+pub use integration::{
+    COUPON_COLUMN, COUPON_TABLE, CouponId, HasCoupon, HasRedemption, REDEMPTION_COLUMN, REDEMPTION_TABLE, RedemptionId,
+    coupon_column, redemption_column,
+};
 pub use models::{Coupon, CouponKind, Redemption};
 pub use provider::NanasmudaServiceProvider;
 pub use services::coupons::CouponEngine;

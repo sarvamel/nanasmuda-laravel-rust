@@ -10,7 +10,17 @@ All notable changes to this project are documented here. The format follows
 
 - Publish the service-layer layout that already shipped in the repository. Public exports are unchanged.
 
-## Unreleased
+## 0.1.3 - 2026-12-13
+
+### Added
+
+- Consumer integration surface: `CouponId`, `RedemptionId`, `HasCoupon`, `HasRedemption`,
+  `COUPON_TABLE`, `COUPON_COLUMN`, `REDEMPTION_TABLE`, `REDEMPTION_COLUMN`, and the
+  `coupon_column` and `redemption_column` fragments.
+- `CouponEngine::find_coupon_by_id`, `coupon_for`, `find_redemption`, `redemption_for`,
+  `active_redemption`, `coupons_by_ids`, and `redemptions_by_ids`.
+- `AppliedDiscount::redemption_id` so a caller can store the redemption it created.
+- `CouponRedeemed` and `CouponRevoked` events dispatched after the write commits.
 
 ### Documentation
 
