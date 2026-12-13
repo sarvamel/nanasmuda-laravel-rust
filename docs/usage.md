@@ -23,6 +23,7 @@ with `CouponEngine::new("USD")`.
 | `redeem(code, subtotal, redeemer)` | yes | Applying the code when the order is placed |
 | `revoke(redemption_id)` | reverses one | Refunds and cancellations |
 | `create(NewCoupon)` | no | Admin screens and seeding |
+| `update_terms(code, CouponTerms)` | no | Correcting a stored value, window, or limit |
 | `find(code)` | no | Lookups that skip the rules |
 | `set_active(code, bool)` | no | Enabling and disabling a code |
 | `discount_for(coupon, subtotal)` | no | Computing an amount for a coupon you already loaded |
@@ -75,6 +76,30 @@ engine.create(coupon).await?;
 
 `create` also rejects a duplicate code with `CouponError::AlreadyExists`. The unique index is the
 final guard against a race; the check exists to return a clear error.
+
+## Updating a coupon
+
+`update_terms` replaces everything a coupon applies: its kind, value, currency, minimum subtotal,
+maximum discount, window, and usage limits. The code, the `active` flag, and `times_redeemed` are
+left alone, so `set_active` and the redemption ledger keep their meaning.
+
+```rust
+use nanasmuda_laravel::CouponTerms;
+
+// Extend the window by 30 days and lower the cap.
+engine
+    .update_terms(
+        "VIP25",
+        CouponTerms::percent(2_500)
+            .max_discount(2_500)
+            .ends_at(laravel::now().plus(30.days()).timestamp()),
+    )
+    .await?;
+```
+
+`CouponTerms` validates with the same rules as `NewCoupon`, so an update cannot store a value,
+window, or limit that `create` would reject. An unknown code returns `CouponError::NotFound`, and a
+failed validation leaves the stored coupon untouched.
 
 ## Discount rules
 

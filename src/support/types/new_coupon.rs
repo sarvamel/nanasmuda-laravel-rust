@@ -1,7 +1,8 @@
 use laravel::time::Timestamp;
 
-use crate::error::{CouponError, CouponResult};
+use crate::error::CouponResult;
 use crate::models::CouponKind;
+use crate::support::CouponTerms;
 use crate::support::normalize_code;
 
 /// The values needed to create a coupon.
@@ -114,56 +115,24 @@ impl NewCoupon {
 
     /// Reject values that cannot make a useful coupon.
     pub(crate) fn validate(&self) -> CouponResult<()> {
-        normalize_code(&self.code)?;
+        let code = normalize_code(&self.code)?;
 
-        match self.kind {
-            CouponKind::Percent if self.value <= 0 || self.value > 10_000 => {
-                return Err(CouponError::InvalidPercent(self.value));
-            }
-            CouponKind::Fixed if self.value <= 0 => {
-                return Err(CouponError::InvalidValue(self.value));
-            }
-            CouponKind::Fixed if self.currency.is_none() => {
-                return Err(CouponError::MissingCurrency(normalize_code(&self.code)?));
-            }
-            _ => {}
+        self.terms().validate(&code)
+    }
+
+    /// The adjustable terms, without the code or the `active` flag.
+    pub(crate) fn terms(&self) -> CouponTerms {
+        CouponTerms {
+            kind: self.kind,
+            value: self.value,
+            currency: self.currency.clone(),
+            min_subtotal: self.min_subtotal,
+            max_discount: self.max_discount,
+            starts_at: self.starts_at,
+            ends_at: self.ends_at,
+            usage_limit_total: self.usage_limit_total,
+            usage_limit_per_user: self.usage_limit_per_user,
         }
-
-        if let Some(currency) = &self.currency
-            && currency.trim().is_empty()
-        {
-            return Err(CouponError::EmptyCurrency);
-        }
-
-        if self.min_subtotal < 0 {
-            return Err(CouponError::NegativeAmount(self.min_subtotal));
-        }
-
-        if let Some(max) = self.max_discount
-            && max < 0
-        {
-            return Err(CouponError::NegativeAmount(max));
-        }
-
-        if let Some(limit) = self.usage_limit_total
-            && limit <= 0
-        {
-            return Err(CouponError::InvalidValue(limit));
-        }
-
-        if let Some(limit) = self.usage_limit_per_user
-            && limit <= 0
-        {
-            return Err(CouponError::InvalidValue(limit));
-        }
-
-        if let (Some(starts), Some(ends)) = (self.starts_at, self.ends_at)
-            && ends <= starts
-        {
-            return Err(CouponError::InvalidWindow);
-        }
-
-        Ok(())
     }
 
     /// The code as it is stored, or [`CouponError::InvalidCode`].

@@ -14,6 +14,7 @@ mod find;
 mod redeem;
 mod revoke;
 mod set_active;
+mod update_terms;
 mod validate;
 
 /// Validates, redeems, and revokes coupons.

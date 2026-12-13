@@ -53,4 +53,4 @@ pub use error::{CouponError, CouponResult};
 pub use models::{Coupon, CouponKind, Redemption};
 pub use provider::NanasmudaServiceProvider;
 pub use services::coupons::CouponEngine;
-pub use support::{AppliedDiscount, Money, NewCoupon, Redeemer};
+pub use support::{AppliedDiscount, CouponTerms, Money, NewCoupon, Redeemer};

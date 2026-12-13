@@ -28,6 +28,7 @@ src/
 │       ├── redeem.rs
 │       ├── revoke.rs
 │       ├── set_active.rs
+│       ├── update_terms.rs
 │       ├── validate.rs
 │       └── check_usage.rs         shared private helper
 ├── console/
@@ -49,6 +50,7 @@ src/
     └── types/
         ├── mod.rs
         ├── applied_discount.rs
+        ├── coupon_terms.rs
         ├── money.rs
         ├── new_coupon.rs
         └── redeemer.rs
