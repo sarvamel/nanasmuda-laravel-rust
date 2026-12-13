@@ -11,6 +11,7 @@ mod default_currency;
 mod discount_at;
 mod discount_for;
 mod find;
+mod integration;
 mod redeem;
 mod revoke;
 mod set_active;

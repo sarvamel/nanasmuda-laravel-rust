@@ -16,10 +16,13 @@ pub struct AppliedDiscount {
     pub total: i64,
     /// The currency of the subtotal.
     pub currency: String,
+    /// The redemption that recorded the use. `None` when the discount was only
+    /// validated.
+    pub redemption_id: Option<i64>,
 }
 
 impl AppliedDiscount {
-    pub(crate) fn new(coupon: &Coupon, subtotal: &Money, discount: i64) -> Self {
+    pub(crate) fn new(coupon: &Coupon, subtotal: &Money, discount: i64, redemption_id: Option<i64>) -> Self {
         Self {
             coupon_id: coupon.id,
             code: coupon.code.clone(),
@@ -27,6 +30,7 @@ impl AppliedDiscount {
             discount,
             total: subtotal.amount - discount,
             currency: subtotal.currency.clone(),
+            redemption_id,
         }
     }
 }

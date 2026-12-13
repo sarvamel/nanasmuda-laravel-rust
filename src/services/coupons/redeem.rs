@@ -2,6 +2,7 @@ use laravel::model::{create, update};
 use laravel::{db, now};
 
 use crate::error::{CouponError, CouponResult};
+use crate::events::CouponRedeemed;
 use crate::models::{Coupon, Redemption};
 use crate::support::{AppliedDiscount, Money, Redeemer, normalize_code};
 
@@ -46,7 +47,7 @@ impl CouponEngine {
                 None => (String::from("guest"), 0),
             };
 
-            create!(Redemption {
+            let redemption = create!(Redemption {
                 coupon_id: coupon.id,
                 owner_type,
                 owner_id,
@@ -60,12 +61,24 @@ impl CouponEngine {
 
             update!(coupon { times_redeemed += 1 }).await?;
 
-            Ok(AppliedDiscount::new(&coupon, subtotal, discount))
+            Ok(AppliedDiscount::new(&coupon, subtotal, discount, Some(redemption.id)))
         })
         .await;
 
         match outcome {
-            Ok(applied) => Ok(applied),
+            Ok(applied) => {
+                if let Some(redemption_id) = applied.redemption_id {
+                    CouponRedeemed {
+                        coupon_id: applied.coupon_id,
+                        redemption_id,
+                        discount: applied.discount,
+                    }
+                    .dispatch()
+                    .await?;
+                }
+
+                Ok(applied)
+            }
             Err(error) => match error.downcast_ref::<CouponError>() {
                 Some(error) => Err(error.clone()),
                 None => Err(CouponError::Database(error)),
