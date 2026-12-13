@@ -80,6 +80,17 @@ engine.create(NewCoupon::percent("VIP", 2_500).max_discount(5_000)).await?;
 Percentages are stored in basis points, so `1_000` is 10% and `125` is 1.25%. Money is an `i64`
 count of minor units plus an ISO currency, and percentages round half up.
 
+To correct a stored coupon, replace its terms with `update_terms`. The code, the `active` flag, and
+the redemption counter stay as they are, and the new terms are validated like a new coupon:
+
+```rust
+use nanasmuda_laravel::{CouponEngine, CouponTerms};
+
+engine
+    .update_terms("SAVE10", CouponTerms::percent(1_500).usage_limit(500))
+    .await?;
+```
+
 From the console:
 
 ```sh

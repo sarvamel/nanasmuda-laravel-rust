@@ -6,7 +6,7 @@ use laravel::container::resolve;
 use laravel::prelude::{Dates, ToSpan};
 use laravel::testing::prelude::*;
 
-use nanasmuda_laravel::{Coupon, CouponEngine, CouponError, Money, NewCoupon, Redeemer, Redemption};
+use nanasmuda_laravel::{Coupon, CouponEngine, CouponError, CouponTerms, Money, NewCoupon, Redeemer, Redemption};
 
 fn subtotal(amount: i64) -> Money {
     Money::new(amount, "USD")
@@ -216,6 +216,79 @@ async fn redeeming_records_the_discount_and_increments_the_counter(_app: Applica
     assert_eq!(redemption.owner_id, 42);
     assert_eq!(redemption.discount, applied.discount);
     assert_eq!(redemption.currency, "USD");
+
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn updating_terms_changes_the_value_and_window(_app: Application) -> laravel::Result<()> {
+    let engine = resolve::<CouponEngine>().await?;
+
+    engine.create(NewCoupon::percent("SAVE10", 1_000)).await?;
+
+    let ends_at = laravel::now().plus(1.days()).timestamp();
+
+    let updated = engine
+        .update_terms(
+            " save10 ",
+            CouponTerms::percent(2_500).min_subtotal(5_000).ends_at(ends_at),
+        )
+        .await?;
+
+    assert_eq!(updated.code, "SAVE10");
+    assert_eq!(updated.value, 2_500);
+    assert_eq!(updated.min_subtotal, 5_000);
+    assert_eq!(updated.currency, None);
+    assert!(updated.active);
+
+    let applied = engine.validate("SAVE10", &subtotal(10_000), None).await?;
+
+    assert_eq!(applied.discount, 2_500);
+
+    let error = engine.validate("SAVE10", &subtotal(4_999), None).await.unwrap_err();
+
+    assert!(matches!(error, CouponError::MinSubtotal(_, 5_000)));
+
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn updating_terms_keeps_the_counter_and_rejects_invalid_values(_app: Application) -> laravel::Result<()> {
+    let engine = resolve::<CouponEngine>().await?;
+
+    engine.create(NewCoupon::percent("SAVE10", 1_000)).await?;
+    engine.redeem("SAVE10", &subtotal(10_000), None).await?;
+
+    let error = engine
+        .update_terms("SAVE10", CouponTerms::percent(20_000))
+        .await
+        .unwrap_err();
+
+    assert!(matches!(error, CouponError::InvalidPercent(20_000)));
+
+    let stored = engine.find("SAVE10").await?;
+
+    assert_eq!(stored.value, 1_000);
+    assert_eq!(stored.times_redeemed, 1);
+
+    let updated = engine.update_terms("SAVE10", CouponTerms::percent(2_000)).await?;
+
+    assert_eq!(updated.value, 2_000);
+    assert_eq!(updated.times_redeemed, 1);
+
+    let error = engine
+        .update_terms("MISSING", CouponTerms::percent(1_000))
+        .await
+        .unwrap_err();
+
+    assert!(matches!(error, CouponError::NotFound(_)));
+
+    let error = engine
+        .update_terms("SAVE10", CouponTerms::fixed(500, " "))
+        .await
+        .unwrap_err();
+
+    assert!(matches!(error, CouponError::EmptyCurrency));
 
     Ok(())
 }
