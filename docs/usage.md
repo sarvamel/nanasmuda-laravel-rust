@@ -27,9 +27,22 @@ with `CouponEngine::new("USD")`.
 | `find(code)` | no | Lookups that skip the rules |
 | `set_active(code, bool)` | no | Enabling and disabling a code |
 | `discount_for(coupon, subtotal)` | no | Computing an amount for a coupon you already loaded |
+| `find_coupon_by_id` / `coupon_for` | no | Resolving a coupon from a typed ID or consumer record |
+| `find_redemption` / `redemption_for` / `active_redemption` | no | Resolving redemption rows for a consumer record |
+| `coupons_by_ids` / `redemptions_by_ids` | no | Batch lookups by typed IDs |
 
 `validate` and `redeem` take the same arguments and enforce the same rules. The only difference is
 the ledger write.
+
+## Applied discount
+
+`validate` and `redeem` return `AppliedDiscount` with `coupon_id`, `code`, `subtotal`, `discount`,
+`total`, `currency`, and `redemption_id` (`Some` only for `redeem`).
+
+```rust
+let applied = engine.redeem("SAVE10", &subtotal, Some(&redeemer)).await?;
+let redemption_id = applied.redemption_id.expect("redeem records a redemption");
+```
 
 ## Money
 
@@ -194,16 +207,44 @@ to now, and `--inactive` creates the coupon switched off.
 `nanasmuda:prune` deletes coupons whose `ends_at` has passed. The provider schedules it daily at
 03:00. Deleting a coupon cascades to its redemptions, so keep the report if the history matters.
 
+## Consumer integration
+
+Consumers can store typed coupon/redemption IDs without foreign keys:
+
+```rust
+use nanasmuda_laravel::{CouponId, HasCoupon, HasRedemption, RedemptionId};
+
+struct OrderDiscount {
+    coupon_id: Option<i64>,
+    redemption_id: Option<i64>,
+}
+
+impl HasCoupon for OrderDiscount {
+    fn coupon_id(&self) -> Option<CouponId> { self.coupon_id.map(CouponId::new) }
+}
+
+impl HasRedemption for OrderDiscount {
+    fn redemption_id(&self) -> Option<RedemptionId> { self.redemption_id.map(RedemptionId::new) }
+}
+
+let coupon = engine.coupon_for(&order_discount).await?;
+let redemption = engine.redemption_for(&order_discount).await?;
+```
+
+Migration fragments: `coupon_column(&mut table)` adds nullable indexed `coupon_id`;
+`redemption_column(&mut table)` adds nullable indexed `redemption_id`. Constants:
+`COUPON_TABLE`/`COUPON_COLUMN`, `REDEMPTION_TABLE`/`REDEMPTION_COLUMN`.
+
+## Events
+
+`redeem` dispatches `CouponRedeemed { coupon_id, redemption_id, discount }` after commit.
+`revoke` dispatches `CouponRevoked { coupon_id, redemption_id }` after commit. A listener error is
+returned as `CouponError::Database` after the write committed, so retry handlers must be idempotent.
+
 ## Errors
 
-`CouponError` implements `thiserror::Error` and `laravel::errors::Status`:
-
-| Status | Variants |
-| --- | --- |
-| 404 | `NotFound`, `RedemptionNotFound` |
-| 409 | `AlreadyExists`, `UsageLimitReached`, `PerUserLimitReached`, `AlreadyRevoked` |
-| 422 | invalid input, `Inactive`, `NotStarted`, `Expired`, `MinSubtotal`, currency errors, missing redeemer |
-| 500 | `Database` |
+`CouponError` implements `thiserror::Error` and `laravel::errors::Status`. See
+[errors.md](errors.md) for the full matrix.
 
 A handler can return it directly:
 
