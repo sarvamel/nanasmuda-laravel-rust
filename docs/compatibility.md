@@ -6,7 +6,7 @@ Version evidence for `nanasmuda-laravel` `0.1.3` at commit `e4f9c7f` (2026-12-14
 
 | Item | Value | Source |
 | --- | --- | --- |
-| Package | `nanasmuda-laravel` 0.1.3 | `Cargo.toml:1-3` |
+| Package | `nanasmuda-laravel` 0.1.8 | `Cargo.toml:1-3` |
 | Library | `nanasmuda_laravel` | `Cargo.toml:23-24` |
 | MSRV / edition | Rust 1.99 / 2024 | `Cargo.toml:4-5` |
 | Framework dep | `laravel-rust` 0.3.0 (feature `database`) | `Cargo.toml:41-45` |
